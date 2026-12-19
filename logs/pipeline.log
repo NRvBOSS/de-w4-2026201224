@@ -122,3 +122,4 @@ requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8
 2026-12-19 18:41:43,342 | INFO | Request date=2026-11-03 page=5 status=200
 2026-12-19 18:41:43,342 | INFO | No more data. Extraction completed.
 2026-12-19 18:43:49,369 | INFO | Transform completed: date=2026-11-03 records=72 output=silver\date=2026-11-03\readings.parquet
+2026-12-19 18:45:07,073 | INFO | Gold aggregation completed: date=2026-11-03 sensors=3
