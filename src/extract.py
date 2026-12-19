@@ -1,13 +1,17 @@
 
 import json
 import logging
+import os
 import random
 import time
 from pathlib import Path
 
 import requests
 
-BASE_URL = "http://localhost:8000/v1/readings"
+BASE_URL = os.getenv(
+    "API_BASE_URL",
+    "http://localhost:8000/v1/readings"
+)
 MAX_RETRIES = 5
 PER_PAGE = 20
 
