@@ -1,0 +1,123 @@
+2026-12-19 18:39:36,916 | WARNING | Request error: HTTPConnectionPool(host='localhost', port=8000): Max retries exceeded with url: /v1/readings?date=2026-11-03&page=1&per_page=20 (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8000): Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it")) | retry=1 | delay=1.04
+2026-12-19 18:39:42,025 | WARNING | Request error: HTTPConnectionPool(host='localhost', port=8000): Max retries exceeded with url: /v1/readings?date=2026-11-03&page=1&per_page=20 (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8000): Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it")) | retry=2 | delay=2.79
+2026-12-19 18:39:48,951 | WARNING | Request error: HTTPConnectionPool(host='localhost', port=8000): Max retries exceeded with url: /v1/readings?date=2026-11-03&page=1&per_page=20 (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8000): Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it")) | retry=3 | delay=4.72
+2026-12-19 18:39:57,734 | WARNING | Request error: HTTPConnectionPool(host='localhost', port=8000): Max retries exceeded with url: /v1/readings?date=2026-11-03&page=1&per_page=20 (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8000): Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it")) | retry=4 | delay=8.31
+2026-12-19 18:40:10,106 | WARNING | Request error: HTTPConnectionPool(host='localhost', port=8000): Max retries exceeded with url: /v1/readings?date=2026-11-03&page=1&per_page=20 (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8000): Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it")) | retry=5 | delay=16.08
+2026-12-19 18:40:30,231 | ERROR | Request failed permanently
+Traceback (most recent call last):
+  File "D:\aztu\data\de-w4-2026201224\.venv\Lib\site-packages\urllib3\connection.py", line 252, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<2 lines>...
+        socket_options=self.socket_options,
+    )
+  File "D:\aztu\data\de-w4-2026201224\.venv\Lib\site-packages\urllib3\util\connection.py", line 85, in create_connection
+    raise err
+  File "D:\aztu\data\de-w4-2026201224\.venv\Lib\site-packages\urllib3\util\connection.py", line 73, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [WinError 10061] No connection could be made because the target machine actively refused it
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\aztu\data\de-w4-2026201224\.venv\Lib\site-packages\urllib3\connectionpool.py", line 783, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "D:\aztu\data\de-w4-2026201224\.venv\Lib\site-packages\urllib3\connectionpool.py", line 499, in _make_request
+    conn.request(
+    ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...<6 lines>...
+        enforce_content_length=enforce_content_length,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\aztu\data\de-w4-2026201224\.venv\Lib\site-packages\urllib3\connection.py", line 593, in request
+    self.endheaders()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\http\client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\http\client.py", line 1141, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "C:\Python314\Lib\http\client.py", line 1085, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "D:\aztu\data\de-w4-2026201224\.venv\Lib\site-packages\urllib3\connection.py", line 411, in connect
+    self.sock = self._new_conn()
+                ~~~~~~~~~~~~~~^^
+  File "D:\aztu\data\de-w4-2026201224\.venv\Lib\site-packages\urllib3\connection.py", line 267, in _new_conn
+    raise NewConnectionError(
+        self, f"Failed to establish a new connection: {e}"
+    ) from e
+urllib3.exceptions.NewConnectionError: HTTPConnection(host='localhost', port=8000): Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\aztu\data\de-w4-2026201224\.venv\Lib\site-packages\requests\adapters.py", line 696, in send
+    resp = conn.urlopen(
+        method=request.method,
+    ...<9 lines>...
+        chunked=chunked,
+    )
+  File "D:\aztu\data\de-w4-2026201224\.venv\Lib\site-packages\urllib3\connectionpool.py", line 837, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "D:\aztu\data\de-w4-2026201224\.venv\Lib\site-packages\urllib3\util\retry.py", line 564, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='localhost', port=8000): Max retries exceeded with url: /v1/readings?date=2026-11-03&page=1&per_page=20 (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8000): Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it"))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\aztu\data\de-w4-2026201224\src\extract.py", line 27, in fetch_page
+    response = requests.get(
+        BASE_URL,
+    ...<5 lines>...
+        timeout=10
+    )
+  File "D:\aztu\data\de-w4-2026201224\.venv\Lib\site-packages\requests\api.py", line 87, in get
+    return request("get", url, params=params, **kwargs)
+  File "D:\aztu\data\de-w4-2026201224\.venv\Lib\site-packages\requests\api.py", line 71, in request
+    return session.request(method=method, url=url, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\aztu\data\de-w4-2026201224\.venv\Lib\site-packages\requests\sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+  File "D:\aztu\data\de-w4-2026201224\.venv\Lib\site-packages\requests\sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+  File "D:\aztu\data\de-w4-2026201224\.venv\Lib\site-packages\requests\adapters.py", line 729, in send
+    raise ConnectionError(e, request=request)
+requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8000): Max retries exceeded with url: /v1/readings?date=2026-11-03&page=1&per_page=20 (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8000): Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it"))
+2026-12-19 18:41:12,315 | INFO | Request date=2026-11-03 page=1 status=200
+2026-12-19 18:41:12,317 | INFO | Saved page=1 items=20
+2026-12-19 18:41:14,386 | INFO | Request date=2026-11-03 page=2 status=200
+2026-12-19 18:41:14,388 | INFO | Saved page=2 items=20
+2026-12-19 18:41:16,443 | INFO | Request date=2026-11-03 page=3 status=200
+2026-12-19 18:41:16,445 | INFO | Saved page=3 items=20
+2026-12-19 18:41:18,490 | INFO | Request date=2026-11-03 page=4 status=503
+2026-12-19 18:41:18,491 | WARNING | Retry attempt=1 page=4 delay=1.87
+2026-12-19 18:41:22,394 | INFO | Request date=2026-11-03 page=4 status=200
+2026-12-19 18:41:22,396 | INFO | Saved page=4 items=12
+2026-12-19 18:41:24,452 | INFO | Request date=2026-11-03 page=5 status=200
+2026-12-19 18:41:24,452 | INFO | No more data. Extraction completed.
+2026-12-19 18:41:31,791 | INFO | Request date=2026-11-03 page=1 status=200
+2026-12-19 18:41:31,792 | INFO | Saved page=1 items=20
+2026-12-19 18:41:33,836 | INFO | Request date=2026-11-03 page=2 status=503
+2026-12-19 18:41:33,836 | WARNING | Retry attempt=1 page=2 delay=1.33
+2026-12-19 18:41:37,208 | INFO | Request date=2026-11-03 page=2 status=200
+2026-12-19 18:41:37,209 | INFO | Saved page=2 items=20
+2026-12-19 18:41:39,251 | INFO | Request date=2026-11-03 page=3 status=200
+2026-12-19 18:41:39,252 | INFO | Saved page=3 items=20
+2026-12-19 18:41:41,288 | INFO | Request date=2026-11-03 page=4 status=200
+2026-12-19 18:41:41,289 | INFO | Saved page=4 items=12
+2026-12-19 18:41:43,342 | INFO | Request date=2026-11-03 page=5 status=200
+2026-12-19 18:41:43,342 | INFO | No more data. Extraction completed.

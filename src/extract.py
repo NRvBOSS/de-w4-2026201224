@@ -1,98 +1,116 @@
+
 import json
 import logging
 import random
-import sys
 import time
 from pathlib import Path
 
 import requests
 
-BASE = "http://localhost:8000/v1/readings"
-PER_PAGE = 20
-TIMEOUT = 10
+BASE_URL = "http://localhost:8000/v1/readings"
 MAX_RETRIES = 5
-BASE_DELAY = 1.0
-MAX_DELAY = 30.0
-RETRY_STATUSES = (429, 503)
+PER_PAGE = 20
 
-ROOT = Path(__file__).resolve().parent.parent
-BRONZE = ROOT / "bronze"
+logging.basicConfig(
+    filename="logs/pipeline.log",
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(message)s",
+    encoding="utf-8"
+)
 
-log = logging.getLogger("pipeline")
-
-
-def setup_logging():
-    (ROOT / "logs").mkdir(exist_ok=True)
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s %(levelname)s %(message)s",
-        handlers=[
-            logging.FileHandler(ROOT / "logs" / "pipeline.log", encoding="utf-8"),
-            logging.StreamHandler(),
-        ],
-    )
+logger = logging.getLogger(__name__)
 
 
-def backoff(attempt: int, retry_after: float | None = None) -> float:
-    """Eksponensial backoff + full jitter; Retry-After varsa ondan az gözləmir."""
-    cap = min(MAX_DELAY, BASE_DELAY * 2 ** attempt)
-    delay = random.uniform(0, cap)
-    if retry_after is not None:
-        delay = max(delay, retry_after)
-    return delay
-
-
-def fetch_page(day: str, page: int) -> dict:
-    params = {"date": day, "page": page, "per_page": PER_PAGE}
+def fetch_page(date, page):
     for attempt in range(MAX_RETRIES + 1):
-        retry_after = None
-        log.info("REQUEST date=%s page=%s attempt=%s", day, page, attempt + 1)
         try:
-            r = requests.get(BASE, params=params, timeout=TIMEOUT)
-        except (requests.Timeout, requests.ConnectionError) as e:
-            reason = type(e).__name__
-            log.warning("RESPONSE date=%s page=%s error=%s", day, page, reason)
-        else:
-            log.info("RESPONSE date=%s page=%s status=%s", day, page, r.status_code)
-            if r.status_code == 200:
-                return r.json()
-            if r.status_code not in RETRY_STATUSES:
-                r.raise_for_status()  # digər xətalar təkrarlanmır
-            reason = str(r.status_code)
-            if "Retry-After" in r.headers:
-                retry_after = float(r.headers["Retry-After"])
+            response = requests.get(
+                BASE_URL,
+                params={
+                    "date": date,
+                    "page": page,
+                    "per_page": PER_PAGE
+                },
+                timeout=10
+            )
 
-        if attempt == MAX_RETRIES:
-            raise RuntimeError(f"giving up date={day} page={page} reason={reason}")
-        wait = backoff(attempt, retry_after)
-        log.warning(
-            "RETRY date=%s page=%s reason=%s attempt=%s wait=%.2f",
-            day, page, reason, attempt + 1, wait,
-        )
-        time.sleep(wait)
+            logger.info(
+                "Request date=%s page=%s status=%s",
+                date, page, response.status_code
+            )
+
+            if response.status_code == 200:
+                return response.json()
+
+            if response.status_code not in (429, 503):
+                response.raise_for_status()
+
+            if attempt == MAX_RETRIES:
+                response.raise_for_status()
+
+            retry_after = response.headers.get("Retry-After")
+
+            if retry_after:
+                delay = float(retry_after)
+            else:
+                delay = min(2 ** attempt, 30) + random.uniform(0, 1)
+
+            logger.warning(
+                "Retry attempt=%s page=%s delay=%.2f",
+                attempt + 1, page, delay
+            )
+
+            time.sleep(delay)
+
+        except requests.RequestException as error:
+            if attempt == MAX_RETRIES:
+                logger.exception("Request failed permanently")
+                raise
+
+            delay = min(2 ** attempt, 30) + random.uniform(0, 1)
+
+            logger.warning(
+                "Request error: %s | retry=%s | delay=%.2f",
+                error, attempt + 1, delay
+            )
+
+            time.sleep(delay)
 
 
-def extract_day(day: str):
-    """Generator: günün bütün səhifələrini oxuyur, bronze-a yazır, items qaytarır."""
-    out_dir = BRONZE / day
-    out_dir.mkdir(parents=True, exist_ok=True)
+def extract(date):
+    output_dir = Path("bronze") / date
+    output_dir.mkdir(parents=True, exist_ok=True)
+
     page = 1
+    total = 0
+
     while True:
-        data = fetch_page(day, page)
+        data = fetch_page(date, page)
         items = data["items"]
+
         if not items:
+            logger.info("No more data. Extraction completed.")
             break
-        (out_dir / f"page_{page}.json").write_text(
-            json.dumps(data, ensure_ascii=False), encoding="utf-8"
+
+        output_file = output_dir / f"page_{page}.json"
+
+        with output_file.open("w", encoding="utf-8") as file:
+            json.dump(data, file, ensure_ascii=False, indent=2)
+
+        total += len(items)
+
+        logger.info(
+            "Saved page=%s items=%s",
+            page, len(items)
         )
-        yield items
-        if len(items) < PER_PAGE:
-            break
+
+        print(f"Page {page}: {len(items)} records saved")
+
         page += 1
+
+    print(f"Extraction completed: {total} records")
+    return total
 
 
 if __name__ == "__main__":
-    setup_logging()
-    day = sys.argv[1] if len(sys.argv) > 1 else "2026-11-03"
-    total = sum(len(items) for items in extract_day(day))
-    log.info("DONE date=%s rows=%s", day, total)
+    extract("2026-11-03")
